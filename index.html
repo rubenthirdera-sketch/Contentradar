@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentRadar — Cognizant Marketing Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f5f3; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .app { width: 100%; max-width: 760px; background: #fff; box-shadow: 0 4px 32px rgba(0,0,72,0.12); }
+  .header { background: #000048; padding: 20px 28px 18px; display: flex; align-items: center; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .brand-name { font-size: 20px; font-weight: 700; color: #fff; }
+  .brand-sub { font-size: 12px; color: #6AA2DC; margin-top: 2px; }
+  .body { padding: 28px; }
+  .section { margin-bottom: 24px; }
+  .section-label { font-size: 11px; font-weight: 700; color: #05819B; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 7px; border-bottom: 1px solid #D0D0CE; }
+  .roles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .role-btn { background: #fff; border: 1px solid #D0D0CE; padding: 14px 6px 12px; cursor: pointer; text-align: center; transition: all 0.15s; font-family: Arial, sans-serif; }
+  .role-btn:hover { border-color: #05819B; }
+  .role-btn.active { border: 2px solid #000048; background: #EEF1FF; }
+  .role-icon { font-size: 20px; color: #97999B; margin-bottom: 5px; display: block; }
+  .role-btn.active .role-icon { color: #000048; }
+  .role-name { font-size: 12px; font-weight: 700; color: #53565A; display: block; }
+  .role-btn.active .role-name { color: #000048; }
+  .topics { display: flex; flex-wrap: wrap; gap: 7px; }
+  .topic { background: #fff; border: 1px solid #D0D0CE; padding: 6px 13px; font-size: 12px; color: #53565A; cursor: pointer; font-family: Arial, sans-serif; transition: all 0.15s; }
+  .topic:hover { border-color: #05819B; color: #05819B; }
+  .topic.active { background: #000048; border-color: #000048; color: #fff; font-weight: 700; }
+  .generate-btn { width: 100%; padding: 14px; background: #000048; color: #fff; border: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; margin-top: 4px; }
+  .generate-btn:hover { background: #2E308E; }
+  .generate-btn:disabled { background: #97999B; cursor: not-allowed; }
+  .divider { height: 1px; background: #D0D0CE; margin: 24px 0 20px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #D0D0CE; margin-bottom: 20px; }
+  .stat { background: #fff; padding: 14px 18px; }
+  .stat-num { font-size: 24px; font-weight: 700; color: #000048; }
+  .stat-label { font-size: 11px; color: #53565A; margin-top: 2px; }
+  .insight { border-left: 3px solid #05819B; padding: 16px 18px; margin-bottom: 12px; border-top: 1px solid #D0D0CE; border-right: 1px solid #D0D0CE; border-bottom: 1px solid #D0D0CE; }
+  .insight-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .insight-source { font-size: 11px; color: #05819B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .insight-dot { width: 3px; height: 3px; background: #D0D0CE; border-radius: 50%; flex-shrink: 0; }
+  .insight-topic { font-size: 11px; color: #97999B; }
+  .insight-title { font-size: 15px; font-weight: 700; color: #000048; margin-bottom: 7px; line-height: 1.4; }
+  .insight-body { font-size: 13px; color: #53565A; line-height: 1.65; margin-bottom: 8px; }
+  .insight-url { font-size: 11px; margin-bottom: 10px; word-break: break-all; }
+  .insight-url a { color: #05819B; text-decoration: underline; }
+  .insight-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag { font-size: 11px; color: #53565A; background: #f5f5f3; padding: 2px 8px; border: 1px solid #D0D0CE; }
+  .export-btn { width: 100%; padding: 13px; background: #05819B; color: #fff; border: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; }
+  .export-btn:hover { background: #000048; }
+  .footer { background: #000048; padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-text { font-size: 11px; color: #6AA2DC; }
+  .footer-tag { font-size: 11px; color: #06C7CC; font-weight: 700; }
+  .digest-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .digest-title { font-size: 11px; font-weight: 700; color: #05819B; letter-spacing: 0.8px; text-transform: uppercase; }
+  .digest-meta { font-size: 11px; color: #97999B; }
+  .loading-box { text-align: center; padding: 40px 0; }
+  .spinner { display: inline-block; width: 28px; height: 28px; border: 2px solid #D0D0CE; border-top-color: #000048; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 13px; color: #53565A; margin-top: 14px; }
+  .error-box { border-left: 3px solid #B81F2D; padding: 14px 16px; border-top: 1px solid #D0D0CE; border-right: 1px solid #D0D0CE; border-bottom: 1px solid #D0D0CE; margin-top: 16px; }
+  .error-text { font-size: 13px; color: #B81F2D; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <polygon points="18,2 34,11 34,25 18,34 2,25 2,11" fill="none" stroke="#06C7CC" stroke-width="1.5"/>
+        <polygon points="18,8 28,14 28,23 18,29 8,23 8,14" fill="#2E308E" stroke="#6AA2DC" stroke-width="1"/>
+        <polygon points="18,13 24,17 24,21 18,25 12,21 12,17" fill="#06C7CC"/>
+      </svg>
+      <div>
+        <div class="brand-name">ContentRadar</div>
+        <div class="brand-sub">Role-based marketing intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="section">
+      <div class="section-label">1. Select your role</div>
+      <div class="roles" id="roles">
+        <div class="role-btn active" data-role="Designer" onclick="selectRole(this)">
+          <span class="role-icon"><i class="ti ti-palette"></i></span>
+          <span class="role-name">Designer</span>
+        </div>
+        <div class="role-btn" data-role="Copywriter" onclick="selectRole(this)">
+          <span class="role-icon"><i class="ti ti-writing"></i></span>
+          <span class="role-name">Copywriter</span>
+        </div>
+        <div class="role-btn" data-role="Branding" onclick="selectRole(this)">
+          <span class="role-icon"><i class="ti ti-diamond"></i></span>
+          <span class="role-name">Branding</span>
+        </div>
+        <div class="role-btn" data-role="Digital Marketing" onclick="selectRole(this)">
+          <span class="role-icon"><i class="ti ti-chart-bar"></i></span>
+          <span class="role-name">Digital Mkt</span>
+        </div>
+        <div class="role-btn" data-role="AI & Innovation" onclick="selectRole(this)">
+          <span class="role-icon"><i class="ti ti-brain"></i></span>
+          <span class="role-name">AI & Innov.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">2. Areas of interest</div>
+      <div class="topics" id="topics"></div>
+    </div>
+
+    <button class="generate-btn" id="genBtn" onclick="generateInsights()">
+      <i class="ti ti-sparkles"></i>
+      Generate weekly insights
+    </button>
+
+    <div id="result"></div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">Cognizant Marketing · ContentRadar Agent</span>
+    <span class="footer-tag">Hackathon 2026</span>
+  </div>
+</div>
+
+<script>
+const GROQ_KEY = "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";
+
+const roleTopics = {
+  "Designer": ["UI/UX Trends","Motion Design","Typography","Color Theory","3D Design","Design Tools","Brand Identity"],
+  "Copywriter": ["Storytelling","SEO Writing","Email Copy","Social Media","Brand Voice","Content Strategy","AI Copywriting"],
+  "Branding": ["Brand Strategy","Visual Identity","Brand Culture","Rebranding","Brand Storytelling","Design Systems","Brand Campaigns"],
+  "Digital Marketing": ["SEO","Paid Media","Analytics","Social Ads","CRO","Email Marketing","Growth Hacking"],
+  "AI & Innovation": ["Generative AI","AI Tools","Automation","Agentic AI","AI in Marketing","Prompt Engineering","LLMs"]
+};
+
+const roleSources = {
+  "Designer": "Awwwards, Dribbble, Nielsen Norman Group, Smashing Magazine, CSS-Tricks, Figma Blog, Adobe Blog",
+  "Copywriter": "Copy Hackers, Content Marketing Institute, HubSpot Blog, Copyblogger, Ann Handley, Moz Blog",
+  "Branding": "Brand New (UnderConsideration), Interbrand, Kantar BrandZ, Wolff Olins, Landor, Pentagram",
+  "Digital Marketing": "Search Engine Journal, Marketing Week, HubSpot, Neil Patel, Moz, Sprout Social, Google Blog",
+  "AI & Innovation": "MIT Technology Review, McKinsey AI, Wired, The Verge, VentureBeat, Anthropic Blog, Google DeepMind"
+};
+
+let selectedRole = "Designer";
+let selectedTopics = new Set(["UI/UX Trends","Motion Design"]);
+let currentInsights = [];
+
+function selectRole(el) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedRole = el.dataset.role;
+  selectedTopics = new Set([roleTopics[selectedRole][0], roleTopics[selectedRole][1]]);
+  renderTopics();
+  document.getElementById('result').innerHTML = '';
+  currentInsights = [];
+}
+
+function renderTopics() {
+  const topics = roleTopics[selectedRole];
+  document.getElementById('topics').innerHTML = topics.map(t =>
+    `<div class="topic ${selectedTopics.has(t) ? 'active' : ''}" onclick="toggleTopic(this,'${t}')">${t}</div>`
+  ).join('');
+}
+
+function toggleTopic(el, topic) {
+  if (selectedTopics.has(topic)) { selectedTopics.delete(topic); el.classList.remove('active'); }
+  else { selectedTopics.add(topic); el.classList.add('active'); }
+}
+
+async function generateInsights() {
+  if (selectedTopics.size === 0) return;
+  const btn = document.getElementById('genBtn');
+  const result = document.getElementById('result');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 0.8s linear infinite"></i> Searching latest news...';
+  result.innerHTML = `<div class="divider"></div><div class="loading-box"><div class="spinner"></div><div class="loading-text">Scanning ${roleSources[selectedRole].split(',')[0]} and other sources for ${selectedRole} trends...</div></div>`;
+
+  const topics = Array.from(selectedTopics).join(', ');
+  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const sources = roleSources[selectedRole];
+
+  const prompt = `You are ContentRadar, a marketing intelligence agent for Cognizant's marketing team.
+
+The user is a ${selectedRole} interested in these topics: ${topics}.
+
+Search for the 5 most recent and relevant news, trends or insights from 2025-2026 related to these topics. Focus on sources like: ${sources}.
+
+Return ONLY a valid JSON array with exactly 5 objects. No markdown, no explanation, no code blocks. Format:
+[
+  {
+    "title": "Specific headline of the news or trend",
+    "summary": "2-3 sentences explaining what this means and why it matters for a ${selectedRole}",
+    "source": "Publication or website name",
+    "url": "https://realistic-url-to-the-source.com/article-path",
+    "topic": "Which of the selected topics this relates to",
+    "tags": ["tag1", "tag2", "tag3"],
+    "date": "Month Year"
+  }
+]`;
+
+  try {
+    const res = await fetch(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${GROQ_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          max_tokens: 2000
+        })
+      }
+    );
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `API error ${res.status}`);
+    }
+
+    const data = await res.json();
+    let text = data.choices?.[0]?.message?.content || '';
+    text = text.replace(/```json|```/g, '').trim();
+    // Extract JSON array
+    const match = text.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('No valid JSON array found');
+    currentInsights = JSON.parse(match[0]);
+    renderInsights(currentInsights, today);
+
+  } catch(e) {
+    result.innerHTML = `<div class="error-box" style="margin-top:16px;"><span class="error-text">Error: ${e.message}</span><br><span style="font-size:11px;color:#97999B;margin-top:4px;display:block;">Please check your API key or try again.</span></div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-refresh"></i> Regenerate insights';
+}
+
+function renderInsights(insights, today) {
+  document.getElementById('result').innerHTML = `
+    <div class="divider"></div>
+    <div class="digest-header">
+      <span class="digest-title">Weekly digest — ${selectedRole}</span>
+      <span class="digest-meta">${insights.length} insights · ${today}</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">${insights.length}</div><div class="stat-label">Insights curated</div></div>
+      <div class="stat"><div class="stat-num">${selectedTopics.size}</div><div class="stat-label">Topics tracked</div></div>
+      <div class="stat"><div class="stat-num">Live</div><div class="stat-label">AI-powered</div></div>
+    </div>
+    ${insights.map(i => `
+      <div class="insight">
+        <div class="insight-meta">
+          <span class="insight-source">${i.source}</span>
+          <span class="insight-dot"></span>
+          <span class="insight-topic">${i.topic} · ${i.date || ''}</span>
+        </div>
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-body">${i.summary}</div>
+        <div class="insight-url"><i class="ti ti-link" style="font-size:11px;vertical-align:-1px;"></i> <a href="${i.url}" target="_blank">${i.url}</a></div>
+        <div class="insight-tags">${(i.tags||[]).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    `).join('')}
+    <button class="export-btn" onclick="exportPDF()">
+      <i class="ti ti-file-type-pdf"></i>
+      Download weekly report (PDF)
+    </button>
+  `;
+}
+
+function exportPDF() {
+  if (!currentInsights.length) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const pageW = 210, margin = 18, contentW = pageW - margin * 2;
+  let y = 0;
+
+  function addPage() {
+    doc.addPage(); y = 20;
+    doc.setFillColor(0,0,72); doc.rect(0,0,210,12,'F');
+    doc.setFontSize(8); doc.setTextColor(106,162,220);
+    doc.text('ContentRadar — Cognizant Marketing Intelligence', margin, 8);
+    doc.text(`${selectedRole} Weekly Digest · ${today}`, pageW-margin, 8, {align:'right'});
+  }
+
+  function checkPage(needed) { if (y + needed > 275) addPage(); }
+
+  doc.setFillColor(0,0,72); doc.rect(0,0,210,48,'F');
+  doc.setFontSize(22); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+  doc.text('ContentRadar', margin, 22);
+  doc.setFontSize(10); doc.setTextColor(106,162,220); doc.setFont('helvetica','normal');
+  doc.text('Role-based marketing intelligence · Powered by Groq AI', margin, 30);
+  doc.setFillColor(5,129,155); doc.rect(0,48,210,1.5,'F');
+
+  y = 58;
+  doc.setFontSize(9); doc.setTextColor(83,86,90); doc.setFont('helvetica','normal');
+  doc.text(`Role: ${selectedRole}`, margin, y);
+  doc.text(`Topics: ${Array.from(selectedTopics).join(', ')}`, margin, y+5);
+  doc.text(`Generated: ${today}`, margin, y+10);
+  doc.text(`Sources: ${roleSources[selectedRole]}`, margin, y+15);
+  y += 26;
+
+  doc.setDrawColor(208,208,206); doc.setLineWidth(0.3); doc.line(margin,y,pageW-margin,y); y+=8;
+  doc.setFontSize(8); doc.setTextColor(5,129,155); doc.setFont('helvetica','bold');
+  doc.text(`WEEKLY DIGEST — ${selectedRole.toUpperCase()} · AI-POWERED`, margin, y); y+=10;
+
+  currentInsights.forEach((insight, idx) => {
+    checkPage(60);
+    doc.setFillColor(5,129,155); doc.rect(margin,y,2,32,'F');
+
+    doc.setFontSize(7.5); doc.setTextColor(5,129,155); doc.setFont('helvetica','bold');
+    doc.text(insight.source.toUpperCase(), margin+6, y+5);
+    doc.setTextColor(151,153,155); doc.setFont('helvetica','normal');
+    const topicLabel = ` · ${insight.topic}${insight.date ? ' · '+insight.date : ''}`;
+    doc.text(topicLabel, margin+6+doc.getTextWidth(insight.source.toUpperCase())+1, y+5);
+
+    doc.setFontSize(11); doc.setTextColor(0,0,72); doc.setFont('helvetica','bold');
+    const titleLines = doc.splitTextToSize(insight.title, contentW-8);
+    doc.text(titleLines, margin+6, y+11);
+    const titleH = titleLines.length * 5;
+
+    doc.setFontSize(9); doc.setTextColor(83,86,90); doc.setFont('helvetica','normal');
+    const bodyLines = doc.splitTextToSize(insight.summary, contentW-8);
+    checkPage(titleH + bodyLines.length*4.5 + 30);
+    doc.text(bodyLines, margin+6, y+11+titleH);
+    const bodyH = bodyLines.length * 4.5;
+
+    const urlY = y+11+titleH+bodyH+4;
+    doc.setFontSize(8); doc.setTextColor(5,129,155);
+    const urlLines = doc.splitTextToSize(insight.url, contentW-8);
+    doc.textWithLink(urlLines[0], margin+6, urlY, { url: insight.url });
+    if (urlLines.length > 1) doc.text(urlLines[1], margin+6, urlY+4);
+    const urlH = urlLines.length * 4 + 2;
+
+    let tagX = margin+6;
+    const tagY2 = urlY + urlH + 2;
+    (insight.tags||[]).forEach(tag => {
+      doc.setFillColor(245,245,243); doc.setDrawColor(208,208,206); doc.setLineWidth(0.2);
+      const tagW = doc.getTextWidth(tag)+6;
+      doc.rect(tagX, tagY2-3, tagW, 5,'FD');
+      doc.setFontSize(7); doc.setTextColor(83,86,90);
+      doc.text(tag, tagX+3, tagY2+0.5);
+      tagX += tagW+3;
+    });
+
+    y += 11+titleH+bodyH+urlH+14;
+
+    if (idx < currentInsights.length-1) {
+      checkPage(8);
+      doc.setDrawColor(208,208,206); doc.setLineWidth(0.2);
+      doc.line(margin,y,pageW-margin,y); y+=8;
+    }
+  });
+
+  doc.setFillColor(0,0,72); doc.rect(0,282,210,15,'F');
+  doc.setFontSize(7); doc.setTextColor(106,162,220); doc.setFont('helvetica','normal');
+  doc.text('Cognizant Marketing · ContentRadar Agent · Hackathon 2026', margin, 291);
+  doc.setTextColor(6,199,204);
+  doc.text('© 2026 Cognizant. All rights reserved.', pageW-margin, 291, {align:'right'});
+
+  doc.save(`ContentRadar_${selectedRole}_${today.replace(/ /g,'_')}.pdf`);
+}
+
+renderTopics();
+</script>
+</body>
+</html>
